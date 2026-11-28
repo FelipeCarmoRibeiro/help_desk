@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from models import User, db, Base
 from dependencies import get_sessao
 from main import bcrypt_context
-from schemas import UsuarioSchema
+from schemas import LoginSchema, UsuarioSchema
 from sqlalchemy.orm import Session
 
 
@@ -28,3 +28,15 @@ async def register(usuario_schema: UsuarioSchema, session: Session = Depends(get
         session.commit()
         return {"message": f"Usuário cadastrado com sucesso {usuario_schema.email}"}
     
+#dominio.com/auth/login
+@auth_router.post("/login", summary="Login de usuário", description="Realiza o login de um usuário existente no sistema")
+async def login(login_schema: LoginSchema, session: Session = Depends(get_sessao)):
+    usuario = session.query(User).filter(User.email==login_schema.email).first()
+    if not usuario:
+        raise HTTPException(status_code=400, detail="Usuário não encontrado")
+    else:
+        senha_valida = bcrypt_context.verify(login_schema.senha, usuario.senha)
+        if not senha_valida:
+            raise HTTPException(status_code=400, detail="Senha incorreta")
+        else:
+            return {"message": f"Login realizado com sucesso {login_schema.email}"}

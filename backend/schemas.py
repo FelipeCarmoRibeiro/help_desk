@@ -10,6 +10,12 @@ class UsuarioSchema(BaseModel):
     class Config:
         from_attributes = True
 
+class LoginSchema(BaseModel):
+    email: str
+    senha: str
+    class Config:
+        from_attributes = True
+
     
 
 
@@ -18,7 +24,7 @@ class ChamadoSchema(BaseModel):
     titulo: str
     descricao: str
     status: Optional[bool] 
-    id_usuario: Optional[int]
+    usuario: Optional[int]
     
 
     class Config:
